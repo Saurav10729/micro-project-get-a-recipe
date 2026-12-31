@@ -1,0 +1,35 @@
+{
+  "name": "get-a-recipe",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Find something to cook with what you already have.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "wrangler pages dev dist --port 8788 --ip 127.0.0.1",
+    "catalog": "node scripts/build-catalog.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@playwright/test": "^1.66.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

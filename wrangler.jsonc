@@ -1,0 +1,7 @@
+{
+  // Cloudflare Pages serves dist/ and functions/.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "get-a-recipe",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-01"
+}

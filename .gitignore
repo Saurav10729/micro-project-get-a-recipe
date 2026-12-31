@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+test-results/
+playwright-report/
+.DS_Store
+screenshots/
+# Recipe text belongs to its authors: downloaded for local use, never committed
+public/data/
+docs/
