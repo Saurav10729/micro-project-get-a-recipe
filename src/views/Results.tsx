@@ -30,7 +30,7 @@ function Filter({ label, name, options }: { label: string; name: string; options
 export function Results({ recipes, byPantry }: { recipes: Recipe[]; byPantry: boolean }) {
   const { path, query } = useLocation();
   const { pantry, staples } = useStore();
-  const q = query.get('q') ?? '', category = query.get('category') ?? '', country = query.get('country') ?? '';
+  const q = query.get('q') ?? '', category = query.get('category') ?? '', cuisine = query.get('cuisine') ?? '', diet = query.get('diet') ?? '';
   const [text, setText] = useState(q);
   const [, redraw] = useState(0);
 
@@ -38,10 +38,12 @@ export function Results({ recipes, byPantry }: { recipes: Recipe[]; byPantry: bo
     () => (byPantry ? rankByPantry(recipes, pantry, staples).map((m) => ({ recipe: m.recipe, match: m })) : searchRecipes(recipes, q).map((recipe) => ({ recipe }))),
     [recipes, byPantry, byPantry ? pantry : null, staples, q],
   );
-  const list = found.filter(({ recipe: r }) => (!category || r.category === category) && (!country || r.country === country));
+  /** Recipes left by every filter except the named one, so each menu counts what choosing from it would give. */
+  const left = (skip = '') => found.map((f) => f.recipe).filter((r) => (skip === 'category' || !category || r.category === category) && (skip === 'cuisine' || !cuisine || r.country === cuisine) && (skip === 'diet' || !diet || !!r.diet?.includes(diet)));
+  const shown = new Set(left()), list = found.filter((f) => shown.has(f.recipe)), filtered = category || cuisine || diet;
   const id = `${path}${query}${byPantry ? pantry : ''}`;
   const n = opened.get(id) ?? PAGE;
-  const what = byPantry ? 'Cook with what you have' : q ? `“${q}”` : [country, category].filter(Boolean).join(' ') || 'All recipes';
+  const what = byPantry ? 'Cook with what you have' : q ? `“${q}”` : [diet, cuisine, category.toLowerCase()].filter(Boolean).join(' ').replace(/^./, (c) => c.toUpperCase()) || 'All recipes';
 
   return (
     <div class="results">
@@ -54,23 +56,25 @@ export function Results({ recipes, byPantry }: { recipes: Recipe[]; byPantry: bo
           </>
         ) : (
           <form role="search" class="field" onSubmit={(e) => { e.preventDefault(); if (text.trim()) query.set('q', text.trim()); else query.delete('q'); navigate(`/search?${query}`, true); }}>
-            <Search /><input type="search" aria-label="Search recipes" value={text} onInput={(e) => setText(e.currentTarget.value)} placeholder="Dish, ingredient or country" enterkeyhint="search" /><button class="btn btn-ink">Search</button>
+            <Search /><input type="search" aria-label="Search recipes" value={text} onInput={(e) => setText(e.currentTarget.value)} placeholder="Dish, ingredient or cuisine" enterkeyhint="search" /><button class="btn btn-ink">Search</button>
           </form>
         )}
       </div>
       <div class="bar">
         <p role="status">{list.length === 1 ? '1 recipe' : `${list.length} recipes`}</p>
-        <Filter label="Kind" name="category" options={count(found.filter((f) => !country || f.recipe.country === country).map((f) => f.recipe.category))} />
-        <Filter label="Country" name="country" options={count(found.filter((f) => !category || f.recipe.category === category).map((f) => f.recipe.country))} />
+        <Filter label="Kind" name="category" options={count(left('category').map((r) => r.category))} />
+        <Filter label="Cuisine" name="cuisine" options={count(left('cuisine').map((r) => r.country))} />
+        <Filter label="Diet" name="diet" options={count(left('diet').flatMap((r) => r.diet ?? []))} />
       </div>
+      {diet && <p>Diet labels come from Wikibooks contributors. If you have an allergy, check every ingredient yourself.</p>}
       {list.length > 0 ? (
         <ul class="cards">{list.slice(0, n).map((f) => <Card key={f.recipe.id} {...f} />)}</ul>
       ) : byPantry && !pantry.length ? (
         <Message title="Nothing in your kitchen yet"><p>Add an ingredient above to see what you can cook.</p></Message>
       ) : (
         <Message title="No recipes found">
-          <p>{category || country ? 'Try removing a filter.' : 'Try a simpler word, such as one ingredient or a country.'}</p>
-          {(category || country) && <button type="button" class="btn btn-ink" onClick={() => navigate(q ? `${path}?q=${encodeURIComponent(q)}` : path, true)}>Clear filters</button>}
+          <p>{filtered ? 'Try removing a filter.' : 'Try a simpler word, such as one ingredient or a cuisine.'}</p>
+          {filtered && <button type="button" class="btn btn-ink" onClick={() => navigate(q ? `${path}?q=${encodeURIComponent(q)}` : path, true)}>Clear filters</button>}
         </Message>
       )}
       {list.length > n && <button type="button" class="btn btn-ink btn-big more" onClick={() => { opened.set(id, n + PAGE); redraw(n); }}>Show more</button>}

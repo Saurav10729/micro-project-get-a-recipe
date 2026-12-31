@@ -1,3 +1,12 @@
+Recipes and photos on this site
+
+The recipes are adapted from the Wikibooks Cookbook (https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents)
+by its contributors. The originals and the versions on this site are licensed under Creative Commons
+Attribution-ShareAlike 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/
+Changes made: reformatted, split into steps, introductions shortened, sorted by kind of food.
+
+The photos are from Wikimedia Commons. Each has its own author and license, listed at /credits and on its recipe page.
+
 Software used on this site
 
 === Preact ===

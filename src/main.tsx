@@ -9,6 +9,7 @@ import { mergeList } from './lib/shopping.ts';
 import { saveFailed, useStore } from './lib/store.ts';
 import { LoadFailed, Message, Timers } from './ui.tsx';
 import { Cook } from './views/Cook.tsx';
+import { Credits } from './views/Credits.tsx';
 import { Home } from './views/Home.tsx';
 import { Planner } from './views/Planner.tsx';
 import { RecipePage } from './views/Recipe.tsx';
@@ -46,6 +47,7 @@ function Page() {
           : path === '/saved' ? <Saved find={find} />
             : path === '/week' ? <Planner recipes={all} find={find} />
               : path === '/list' ? <Shopping />
+              : path === '/credits' ? <Credits recipes={catalog.data} />
           : recipe ? path.startsWith('/cook/') ? <Cook key={recipe.id} recipe={recipe} /> : <RecipePage key={recipe.id} recipe={recipe} />
             : <Message title={id ? "That recipe isn't here" : "That page isn't here"}><p>It may have been removed, or the link is wrong.</p><a class="btn btn-ink" href="/">Back to the kitchen</a></Message>;
   }
@@ -54,9 +56,12 @@ function Page() {
 
 function Nav() {
   const { path } = useLocation();
-  const { saved, list, ticked } = useStore();
+  const { saved, imported, list, ticked } = useStore();
+  const catalog = useCatalog();
+  // A saved recipe can leave the catalog when it is rebuilt, so only those that can be shown are counted.
+  const ids = useMemo(() => new Set([...imported, ...(catalog.status === 'ready' ? catalog.data : [])].map((r) => r.id)), [imported, catalog.status]);
   const toBuy = mergeList(list).filter((l) => !ticked.includes(l.key)).length;
-  const items = [['/search', 'Find', Search, 0], ['/saved', 'Saved', Heart, saved.length], ['/week', 'Week', Calendar, 0], ['/list', 'List', Basket, toBuy]] as const;
+  const items = [['/search', 'Find', Search, 0], ['/saved', 'Saved', Heart, saved.filter((id) => ids.has(id)).length], ['/week', 'Week', Calendar, 0], ['/list', 'List', Basket, toBuy]] as const;
   return (
     <nav aria-label="Main">
       {items.map(([to, label, Icon, n]) => <a key={to} href={to} aria-current={path === to ? 'page' : undefined}><Icon /><span>{label}</span>{n > 0 && <b>{n}</b>}</a>)}
@@ -75,7 +80,7 @@ function App() {
       {saveFailed() && <p class="warning" role="alert">This browser isn't letting the site save anything, so your changes will be lost when you close it.</p>}
       <Page />
       <Timers />
-      <footer><p>Recipes and photos from <a href="https://www.themealdb.com" target="_blank" rel="noopener noreferrer">TheMealDB</a>. Your kitchen and saved recipes stay in this browser. <a href="/licenses.txt" target="_blank">Licenses</a></p></footer>
+      <footer><p>Recipes from the <a href="https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents" target="_blank" rel="noopener noreferrer">Wikibooks Cookbook</a>, photos from Wikimedia Commons. <a href="/credits">Credits and licenses</a></p><p>Your kitchen and saved recipes stay in this browser.</p></footer>
     </>
   );
 }

@@ -1,21 +1,21 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { Close, Heart, HeartFull } from './icons.tsx';
-import { blockOf, smallImage } from './lib/catalog.ts';
+import { blockOf } from './lib/catalog.ts';
 import { ingredientNames, keyOf, type Match } from './lib/match.ts';
 import { addToPantry, removeFromPantry, toggleSaved, useStore } from './lib/store.ts';
 import { clockText, stopTimer, useTimers } from './lib/timers.ts';
 import type { Recipe } from './lib/types.ts';
 
-/** A food photo. If it can't load, the first letter of the dish stands in for it. */
+/** A food photo. If the large one is refused, the small one is used. If that can't load either, the first letter of the dish stands in for it. */
 export function Photo({ recipe, big = false, eager = false }: { recipe: Recipe; big?: boolean; eager?: boolean }) {
-  const [bad, setBad] = useState('');
-  const src = big ? recipe.image : smallImage(recipe.image);
-  if (!src || bad === src) return <span class="photo photo-none" aria-hidden="true">{recipe.name[0]}</span>;
+  const [bad, setBad] = useState<string[]>([]);
+  const small = recipe.small ?? recipe.image, src = [big ? recipe.image : small, small].find((u) => u && !bad.includes(u));
+  if (!src) return <span class="photo photo-none" aria-hidden="true">{recipe.name[0]}</span>;
   // Small photos fade in once loaded. The big one shows its small copy underneath meanwhile, so it never starts blank.
   const wait = (el: HTMLImageElement | null) => { if (el && !big && !el.complete) el.classList.add('wait'); };
-  return <img ref={wait} class="photo" src={src} style={big ? { backgroundImage: `url("${smallImage(src).replace(/["\\\s]/g, encodeURIComponent)}")` } : undefined} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer"
-    onLoad={(e) => e.currentTarget.classList.remove('wait')} onError={() => setBad(src)} />;
+  return <img ref={wait} class="photo" src={src} style={big ? { backgroundImage: `url("${small.replace(/["\\\s]/g, encodeURIComponent)}")` } : undefined} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" referrerpolicy={recipe.small ? undefined : 'no-referrer'}
+    onLoad={(e) => e.currentTarget.classList.remove('wait')} onError={() => setBad((b) => [...b, src])} />;
 }
 
 export function SaveButton({ recipe, wide = false }: { recipe: Recipe; wide?: boolean }) {

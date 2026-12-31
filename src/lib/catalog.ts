@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { Recipe, Step } from './types.ts';
+import type { Details, Recipe } from './types.ts';
 
 type Load<T> = { status: 'loading' } | { status: 'failed'; retry: () => void } | { status: 'ready'; data: T };
 
@@ -31,18 +31,15 @@ function resource<T>(url: string) {
 }
 
 const catalog = resource<Recipe[]>('/data/catalog.json');
-const steps = resource<Record<string, Step[]>>('/data/steps.json');
+const details = resource<Record<string, Details>>('/data/details.json');
 
 export const useCatalog = catalog.use;
-export const useSteps = steps.use;
-export const preload = () => { catalog.start(); (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 800)))(() => steps.start()); };
-
-/** Card-size photo. TheMealDB offers smaller copies of its own images. */
-export const smallImage = (url: string) => (url.startsWith('https://www.themealdb.com/images/media/meals/') ? `${url}/medium` : url);
+export const useDetails = details.use;
+export const preload = () => { catalog.start(); (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 800)))(() => details.start()); };
 
 const BLOCKS = ['tomato', 'lemon', 'basil', 'blush', 'mint'] as const;
 const BLOCK: Record<string, (typeof BLOCKS)[number]> = {
-  Beef: 'tomato', Lamb: 'blush', Goat: 'blush', Pork: 'blush', Chicken: 'lemon', Pasta: 'lemon', Breakfast: 'lemon', Side: 'lemon',
-  Vegetarian: 'basil', Vegan: 'basil', Seafood: 'mint', Starter: 'mint', Dessert: 'blush', Miscellaneous: 'tomato',
+  Mains: 'tomato', Beef: 'tomato', 'Soups and stews': 'tomato', Lamb: 'blush', Pork: 'blush', Desserts: 'blush', Snacks: 'blush', Drinks: 'mint', Seafood: 'mint', 'Rice and grains': 'mint',
+  Chicken: 'lemon', Breakfast: 'lemon', 'Pasta and noodles': 'lemon', Bread: 'lemon', Salads: 'basil', Sides: 'basil', 'Sauces and dips': 'basil',
 };
 export const blockOf = (r: { category: string }) => BLOCK[r.category] ?? 'lemon';

@@ -9,7 +9,9 @@ import { PantryInput, Photo } from '../ui.tsx';
 import { ImportForm } from './Import.tsx';
 
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)]!;
-const HERO = ['Lamb Tagine', 'Shakshuka', 'Chicken Congee'];
+const HERO = ['Paella de Marisco', 'Phở Bò (Vietnamese Beef Noodle Soup)', 'Warm Black Bean Salad with Kale and Tomatoes'];
+/** The dish shown for each kind of food, chosen for its photo. */
+const COVER = new Set(['Gulab Jamun (Fried Milk Balls in Syrup)', 'Cholley (Chickpea Curry)', 'Borscht', 'Naan', 'Fresh Mozzarella Bruschetta', 'Pancakes (North American)', 'Bibimbap', 'Chicken Tikka', 'Gyudon (Japanese Beef and Rice Bowl)', 'Strawberry Daiquiri', 'Mango Avocado Salsa', 'Barbecue Ribs', 'Makizushi (Maki Roll)', 'Quinoa Vegetable Slaw With Peanut Dressing (Gluten-Free)', 'Falafel', 'Behari Kabab', 'Filipino-style Spaghetti']);
 
 function Surprise({ recipes }: { recipes: Recipe[] }) {
   const [dish, setDish] = useState(() => pick(recipes));
@@ -39,7 +41,7 @@ export function Home({ recipes }: { recipes: Recipe[] }) {
   const categories = useMemo(() => {
     const by = new Map<string, Recipe[]>();
     for (const r of recipes) if (r.category) by.set(r.category, [...(by.get(r.category) ?? []), r]);
-    return [...by].filter(([c]) => c !== 'Miscellaneous').sort((a, b) => b[1].length - a[1].length);
+    return [...by].sort((a, b) => b[1].length - a[1].length);
   }, [recipes]);
 
   return (
@@ -62,7 +64,7 @@ export function Home({ recipes }: { recipes: Recipe[] }) {
       <section class="dish">
         <form role="search" onSubmit={(e) => { e.preventDefault(); if (dish.trim()) navigate(`/search?q=${encodeURIComponent(dish.trim())}`); }}>
           <label for="dish">Know what you want?</label>
-          <div class="field"><Search /><input id="dish" type="search" value={dish} onInput={(e) => setDish(e.currentTarget.value)} placeholder="Lamb tagine, Thai, pancakes" enterkeyhint="search" /><button class="btn btn-ink">Search</button></div>
+          <div class="field"><Search /><input id="dish" type="search" value={dish} onInput={(e) => setDish(e.currentTarget.value)} placeholder="Dumplings, Nigerian, pancakes" enterkeyhint="search" /><button class="btn btn-ink">Search</button></div>
         </form>
       </section>
 
@@ -72,7 +74,7 @@ export function Home({ recipes }: { recipes: Recipe[] }) {
         <h2>Or start with a kind of food</h2>
         <ul>
           {categories.map(([c, list]) => (
-            <li key={c}><a class={`kind ${blockOf({ category: c })}`} href={`/search?category=${encodeURIComponent(c)}`}><span><strong>{c}</strong>{list.length} recipes</span><span class="plate"><Photo recipe={list.slice(Math.floor(list.length / 2)).find((r) => r.image) ?? list[0]!} /></span></a></li>
+            <li key={c}><a class={`kind ${blockOf({ category: c })}`} href={`/search?category=${encodeURIComponent(c)}`}><span><strong>{c}</strong>{list.length} recipes</span><span class="plate"><Photo recipe={list.find((r) => COVER.has(r.name)) ?? list[0]!} /></span></a></li>
           ))}
         </ul>
       </section>

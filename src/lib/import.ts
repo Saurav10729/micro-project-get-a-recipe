@@ -44,7 +44,7 @@ export function robotsAllow(txt: string, path: string, agent: string): boolean {
 }
 
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', deg: '°', frac12: '½', frac14: '¼', frac34: '¾', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', eacute: 'é', egrave: 'è', ecirc: 'ê', agrave: 'à', ccedil: 'ç', ntilde: 'ñ', ouml: 'ö', uuml: 'ü', times: '×' };
-const decode = (s: string) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, e: string) => {
+export const decode = (s: string) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, e: string) => {
   if (e[0] !== '#') return NAMED[e.toLowerCase()] ?? all;
   const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1));
   return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';

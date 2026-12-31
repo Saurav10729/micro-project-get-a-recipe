@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Bell, Close, Left, Right } from '../icons.tsx';
-import { blockOf, useSteps } from '../lib/catalog.ts';
+import { blockOf, useDetails } from '../lib/catalog.ts';
 import { navigate } from '../lib/router.ts';
 import { findTimers } from '../lib/steps.ts';
 import { startTimer } from '../lib/timers.ts';
@@ -70,8 +70,8 @@ function Cooking({ recipe, steps }: { recipe: Recipe; steps: Step[] }) {
 }
 
 export function Cook({ recipe }: { recipe: Recipe }) {
-  const all = useSteps();
-  const steps = recipe.steps ?? (all.status === 'ready' ? all.data[recipe.id] : undefined);
+  const all = useDetails();
+  const steps = recipe.steps ?? (all.status === 'ready' ? all.data[recipe.id]?.steps : undefined);
   if (steps?.length) return <Cooking recipe={recipe} steps={steps} />;
   if (!recipe.steps && all.status === 'failed') return <LoadFailed retry={all.retry} />;
   return <p class="loading" role="status">Loading the steps…</p>;

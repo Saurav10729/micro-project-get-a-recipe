@@ -4,10 +4,10 @@ import { judge } from '../../src/lib/complete.ts';
 import { covers, ingredientNames, keyOf, matchRecipe, rankByPantry, searchRecipes } from '../../src/lib/match.ts';
 import { formatQty, mergeList, parseMeasure } from '../../src/lib/shopping.ts';
 import { findTimers, splitSteps } from '../../src/lib/steps.ts';
-import type { Recipe, Step } from '../../src/lib/types.ts';
+import type { Details, Recipe } from '../../src/lib/types.ts';
 
 const catalog: Recipe[] = JSON.parse(readFileSync('public/data/catalog.json', 'utf8'));
-const steps: Record<string, Step[]> = JSON.parse(readFileSync('public/data/steps.json', 'utf8'));
+const details: Record<string, Details> = JSON.parse(readFileSync('public/data/details.json', 'utf8'));
 
 describe('steps', () => {
   it('drops numbering and boxes, keeps headings as titles', () => {
@@ -25,7 +25,7 @@ describe('steps', () => {
   });
   it('gives every catalog recipe usable steps', () => {
     for (const r of catalog) {
-      const s = steps[r.id]!;
+      const s = details[r.id]!.steps;
       expect(s.length, r.name).toBeGreaterThan(0);
       for (const x of s) expect(x.text, r.name).not.toMatch(/^(step\s*\d+|\d+[.)]?|▢)$/i);
     }
@@ -44,8 +44,7 @@ describe('complete recipes', () => {
     expect(judge('Dip', ing('Avocado', 'Lime', 'Garlic'), say('Blend all the ingredients until smooth'))).toEqual({ keep: true, unused: [] });
   });
   it('is applied to the catalog', () => {
-    expect(catalog.some((r) => ['53383', '53581', '53076'].includes(r.id))).toBe(false);
-    for (const r of catalog) expect(judge(r.name, r.ingredients, steps[r.id]!).keep, r.name).toBe(true);
+    for (const r of catalog) expect(judge(r.name, r.ingredients, details[r.id]!.steps).keep, r.name).toBe(true);
   });
   it('splits a one-paragraph method into steps', () => {
     expect(splitSteps('Bring the salted water to a rolling boil in a large pan. Add the grits and stir them well. Cover the pan and cook for 15 minutes until thick. Cool, then serve.').length).toBeGreaterThan(1);
@@ -62,7 +61,7 @@ describe('timers', () => {
 });
 
 describe('ingredient matching', () => {
-  it.each([['Garlic Cloves', 'garlic'], ['Spring Onions', 'scallion'], ['Eggs', 'egg'], ['Tomatoes', 'tomato'], ['Red Chilli', 'chilli'], ['Red Pepper', 'capsicum'], ['Black Pepper', 'blackpepper'], ['Bay Leaves', 'bay leaf'], ['Crème Fraîche', 'sourcream'], ['Cilantro', 'coriander']])('%s is %s', (a, b) => expect(keyOf(a)).toBe(b));
+  it.each([['Garlic Cloves', 'garlic'], ['Spring Onions', 'scallion'], ['Eggs', 'egg'], ['Tomatoes', 'tomato'], ['Red Chilli', 'chilli'], ['Red Pepper', 'capsicum'], ['Black Pepper', 'blackpepper'], ['Bay Leaves', 'bay leaf'], ['Crème Fraîche', 'sourcream'], ['Cilantro', 'coriander'], ['Ground coriander', 'corianderseed'], ['Coriander leaves, chopped', 'coriander'], ['White granulated sugar', 'sugar'], ['Pepper to taste', 'blackpepper'], ['Oil for frying', 'oil'], ['Active dry yeast', 'yeast'], ['Red bell peppers', 'capsicum']])('%s is %s', (a, b) => expect(keyOf(a)).toBe(b));
   it.each([
     ['chicken', 'Chicken Thighs', true], ['chicken', 'Chicken Stock', false], ['milk', 'Coconut Milk', false], ['butter', 'Peanut Butter', false],
     ['onion', 'Red Onions', true], ['onion', 'Spring Onions', false], ['potato', 'Sweet Potatoes', false], ['lemon', 'Lemon Juice', true],
@@ -71,11 +70,11 @@ describe('ingredient matching', () => {
   ])('having %s covers %s: %s', (have, need, want) => expect(covers(keyOf(have), keyOf(need))).toBe(want));
   it('counts what you have and lists what is missing', () => {
     const r: Recipe = { id: '1', name: 'x', category: '', country: '', image: '', ingredients: ['Lamb', 'Garlic', 'Cumin', 'Salt', 'Water'].map((name) => ({ name, measure: '' })) };
-    expect(matchRecipe(r, ['lamb', 'garlic'], true)).toMatchObject({ have: 2, total: 3, missing: ['Cumin'] });
+    expect(matchRecipe(r, ['lamb', 'garlic'], true)).toMatchObject({ have: 2, total: 3, missing: ['cumin'] });
     expect(matchRecipe(r, ['lamb', 'garlic'], false)).toMatchObject({ have: 2, total: 5 });
   });
   it('ranks real recipes sensibly', () => {
-    const top = rankByPantry(catalog, ['lamb', 'garlic', 'onion', 'tomato'], true).slice(0, 10);
+    const top = rankByPantry(catalog, ['beef', 'garlic', 'onion', 'tomato'], true).slice(0, 10);
     expect(top.length).toBe(10);
     for (const m of top) expect(m.have).toBeGreaterThanOrEqual(2);
     for (const m of rankByPantry(catalog, ['chicken', 'rice'], true).slice(0, 5)) expect(m.used, m.recipe.name).toBe(2);
@@ -90,7 +89,7 @@ describe('ingredient matching', () => {
 describe('search', () => {
   it('puts name matches first and ignores filler words', () => {
     expect(searchRecipes(catalog, 'lamb recipes')[0]!.name).toMatch(/lamb/i);
-    expect(searchRecipes(catalog, 'LAMB tagine')[0]!.name).toBe('Lamb Tagine');
+    expect(searchRecipes(catalog, 'PHO bo')[0]!.name).toMatch(/^Phở Bò/);
     expect(searchRecipes(catalog, 'zzzz')).toEqual([]);
   });
 });

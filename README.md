@@ -1,11 +1,13 @@
-# Get A Recipe
+# Micro Project - Get a Recipe
 
 Tell it what's in your kitchen and it finds something to cook.
+
+**Try it:** https://get-a-recipe.pages.dev
 
 ## What it does
 
 - **Cook with what you have.** Add ingredients and see recipes ranked by how many you already have, with the missing ones listed.
-- **Search** about 790 recipes by dish, ingredient, kind of food or country.
+- **Search** about 700 recipes by dish, ingredient, kind of food, cuisine or diet.
 - **Cook mode.** One large step at a time, with timers taken from the text. The screen stays on where the browser allows it.
 - **Weekly plan and shopping list.** Plan the week, then get one list with matching amounts added up.
 - **Made for phones too.** Swipe between steps, use it sideways, or add it to your home screen.
@@ -19,7 +21,7 @@ Needs Node 22.18 or newer.
 
 ```sh
 npm install
-npm run catalog     # downloads the recipes, about 790
+npm run catalog     # downloads about 700 recipes, takes about 2 minutes
 npm run build
 npm run preview     # http://127.0.0.1:8788, with importing
 ```
@@ -42,12 +44,15 @@ A static site in TypeScript and Preact, built with Vite and made for Cloudflare 
 | `src/lib` | Matching, search, steps, shopping list and saved data, without any page code |
 | `src/views` | One file per page |
 | `functions/api/import.ts` | Reads one recipe page. It follows robots.txt and refuses private addresses |
-| `public/data` | The recipes, made by `npm run catalog`. Not in this repository, see below |
+| `public/data` | The recipes, made by `npm run catalog`. Not in this repository |
 
 ## Credits
 
-Recipes and photos come from [TheMealDB](https://www.themealdb.com). They are not part of this repository: many of the
-instructions were copied from recipe sites, so download them for your own use only and don't republish them.
+The recipes come from the [Wikibooks Cookbook](https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents), written by its
+contributors and shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This project reformats them,
+and its versions are under the same license. The photos are from Wikimedia Commons, each with its own author and license.
+Every recipe page links to its source and names the photographer, and `/credits` lists them all. The build leaves out any
+photo that isn't public domain, CC0, CC BY or CC BY-SA.
 
 The font is [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License) and the pages are
 drawn with [Preact](https://preactjs.com) (MIT). Their licenses are in `public/licenses.txt`.

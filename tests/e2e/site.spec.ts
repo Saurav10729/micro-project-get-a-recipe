@@ -39,16 +39,16 @@ test('find recipes from what you have, by keyboard', async ({ page }) => {
 
 test('search, filter, go back', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Know what you want?').fill('lamb');
+  await page.getByLabel('Know what you want?').fill('potato');
   await page.getByLabel('Know what you want?').press('Enter');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('“lamb”');
-  await page.getByLabel('Country').selectOption('Morocco');
-  await page.getByRole('link', { name: /Lamb Tagine/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lamb Tagine');
-  await expect(page).toHaveTitle('Lamb Tagine | Get A Recipe');
-  await expect(page.locator('.steps li')).toHaveCount(4);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('“potato”');
+  await page.getByLabel('Cuisine').selectOption('Colombian');
+  await page.getByRole('link', { name: /Papa Turmada/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Potato and Sausage Casserole (Papa Turmada)');
+  await expect(page).toHaveTitle('Potato and Sausage Casserole (Papa Turmada) | Get A Recipe');
+  await expect(page.locator('.steps li')).toHaveCount(6);
   await page.goBack();
-  await expect(page.getByLabel('Country')).toHaveValue('Morocco');
+  await expect(page.getByLabel('Cuisine')).toHaveValue('Colombian');
   await page.getByLabel('Search recipes').fill('zzzz');
   await page.getByLabel('Search recipes').press('Enter');
   await expect(page.getByText('No recipes found')).toBeVisible();
@@ -57,24 +57,24 @@ test('search, filter, go back', async ({ page }) => {
 });
 
 test('save, plan a week, shop it', async ({ page }) => {
-  await page.goto('/recipe/52843');
+  await page.goto('/recipe/w122650');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Plan it' }).click();
   await page.getByRole('button', { name: /^Monday/ }).click();
   await page.getByRole('link', { name: 'See your week' }).click();
   await page.getByRole('button', { name: 'Add a recipe to Tuesday' }).click();
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Lamb Tagine' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /Papa Turmada/ })).toBeVisible();
   await page.getByRole('dialog').getByLabel('Search recipes').fill('shakshuka');
   await page.getByRole('dialog').getByRole('button', { name: 'Shakshuka' }).first().click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Shop this week' }).click();
   await page.getByRole('link', { name: 'shopping list' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shopping list');
-  const lamb = page.locator('.shop li', { hasText: 'Lamb Leg' });
-  await expect(lamb).toContainText('500 g');
+  const milk = page.locator('.shop li', { hasText: 'Milk' });
+  await expect(milk).toContainText('½ cup');
   await page.getByLabel('Add an item').fill('Kitchen roll');
   await page.getByLabel('Add an item').press('Enter');
-  await lamb.getByRole('checkbox').check();
+  await milk.getByRole('checkbox').check();
   await page.reload();
   await expect(page.locator('.shop .done')).toHaveCount(1);
   await expect(page.locator('.shop li', { hasText: 'Kitchen roll' })).toBeVisible();
@@ -138,9 +138,9 @@ test('says so when recipes do not load, and recovers', async ({ page }) => {
 });
 
 test('every step of a wordy recipe fits in cook mode', async ({ page }) => {
-  await page.goto('/cook/52843');
-  for (let i = 1; i <= 4; i++) {
-    await expect(page.getByText(`Step ${i} of 4`)).toBeVisible();
+  await page.goto('/cook/w122650');
+  for (let i = 1; i <= 6; i++) {
+    await expect(page.getByText(`Step ${i} of 6`)).toBeVisible();
     expect(await page.locator('.cook-step').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
     await page.keyboard.press('ArrowRight');
   }
@@ -177,16 +177,16 @@ test.describe('with motion on', () => {
 
 test('swipe between steps', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'touch screens only');
-  await page.goto('/cook/52843');
-  await expect(page.getByText('Step 1 of 4')).toBeVisible();
+  await page.goto('/cook/w122650');
+  await expect(page.getByText('Step 1 of 6')).toBeVisible();
   const swipe = (from: number, to: number) => page.locator('.cook-step').evaluate((el, [a, b]) => {
     const fire = (type: string, x: number) => { const t = { identifier: 1, target: el, clientX: x, clientY: 300 }; const e = new Event(type, { bubbles: true }); Object.assign(e, { touches: type === 'touchstart' ? [t] : [], changedTouches: [t] }); el.dispatchEvent(e); };
     fire('touchstart', a!); fire('touchend', b!);
   }, [from, to]);
   await swipe(300, 100);
-  await expect(page.getByText('Step 2 of 4')).toBeVisible();
+  await expect(page.getByText('Step 2 of 6')).toBeVisible();
   await swipe(100, 300);
-  await expect(page.getByText('Step 1 of 4')).toBeVisible();
+  await expect(page.getByText('Step 1 of 6')).toBeVisible();
 });
 
 test('the menu stays on top of the page while scrolling', async ({ page }) => {
@@ -207,7 +207,7 @@ test('the menu stays on top of the page while scrolling', async ({ page }) => {
 
 test('a timer is visible and stoppable in cook mode on a sideways phone', async ({ page }) => {
   await page.setViewportSize({ width: 740, height: 360 });
-  await page.goto('/cook/52843');
+  await page.goto('/cook/w122650');
   await page.getByRole('button', { name: /^Start/ }).click();
   await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -215,14 +215,14 @@ test('a timer is visible and stoppable in cook mode on a sideways phone', async 
 });
 
 test('says what the original recipe leaves out', async ({ page }) => {
-  await page.goto('/recipe/52854');
-  await expect(page.getByText("doesn't say what to do with raspberries and blueberries")).toBeVisible();
+  await page.goto('/recipe/w223625');
+  await expect(page.getByText("doesn't say what to do with cabbage and chinese cabbage")).toBeVisible();
 });
 
 test('fits every screen from a small phone to a tablet, both ways up', async ({ page }) => {
   await seed(page, full);
   const bad: string[] = [];
-  for (const path of ['/', '/cook-with', '/recipe/52843', '/cook/52843', '/week', '/list', '/saved']) {
+  for (const path of ['/', '/cook-with', '/recipe/w122650', '/cook/w122650', '/week', '/list', '/saved']) {
     await page.goto(path);
     await page.locator('h1').waitFor();
     for (const [width, height] of [[320, 568], [360, 740], [430, 932], [568, 320], [844, 390], [768, 1024], [1024, 768]] as const) {
@@ -242,8 +242,35 @@ test('fits every screen from a small phone to a tablet, both ways up', async ({ 
   expect(bad).toEqual([]);
 });
 
-const full = { v: 1, pantry: ['lamb', 'garlic'], saved: ['52843', imported.id], imported: [imported], week: [['52843'], [], [imported.id]], list: [{ source: 'typed', label: '', name: 'Lamb', measure: '2 lb' }, { source: 'recipe:1', label: 'A dish', name: 'Rice', measure: '1 cup' }], ticked: ['rice'] };
-for (const path of ['/', '/search?q=lamb', '/search?q=zzzz', '/cook-with', '/recipe/52843', `/recipe/${imported.id}`, '/cook/52843', '/saved', '/week', '/list', '/nowhere']) {
+test('credits the recipe and its photo', async ({ page }) => {
+  await page.goto('/recipe/w96869');
+  const credit = page.locator('.credit');
+  await expect(credit.getByRole('link', { name: 'the Wikibooks Cookbook' })).toHaveAttribute('href', /en\.wikibooks\.org\/wiki\/Cookbook:/);
+  await expect(credit.getByRole('link', { name: 'CC BY-SA 4.0' }).first()).toHaveAttribute('href', /creativecommons\.org/);
+  await expect(credit.getByRole('link', { name: 'Photo' })).toHaveAttribute('href', /commons\.wikimedia\.org\/wiki\/File:/);
+  await page.getByRole('link', { name: 'Credits and licenses' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Credits and licenses');
+  await expect(page.locator('.credits li', { hasText: 'Afghan Bread' })).toContainText('Photo');
+});
+
+test('a refused large photo falls back to the small one', async ({ page }) => {
+  const [r] = (await (await page.request.get('/data/catalog.json')).json() as { id: string; image: string; small: string }[]).filter((x) => x.image !== x.small);
+  await page.route(r!.image, (route) => route.abort());
+  page.removeAllListeners('console');
+  await page.goto(`/recipe/${r!.id}`);
+  await expect(page.locator('.recipe-top img')).toHaveAttribute('src', r!.small);
+});
+
+test('filters by diet, with a warning', async ({ page }) => {
+  await page.goto('/search');
+  await page.getByLabel('Diet').selectOption('Vegan');
+  await expect(page.getByText('check every ingredient yourself')).toBeVisible();
+  await page.locator('.card a').first().click();
+  await expect(page.locator('.facts')).toContainText('Vegan');
+});
+
+const full = { v: 1, pantry: ['lamb', 'garlic'], saved: ['w122650', imported.id], imported: [imported], week: [['w122650'], [], [imported.id]], list: [{ source: 'typed', label: '', name: 'Lamb', measure: '2 lb' }, { source: 'recipe:1', label: 'A dish', name: 'Rice', measure: '1 cup' }], ticked: ['rice'] };
+for (const path of ['/', '/search?q=lamb', '/search?q=zzzz', '/cook-with', '/recipe/w122650', `/recipe/${imported.id}`, '/cook/w122650', '/saved', '/week', '/list', '/recipe/w96869', '/search?diet=Vegan', '/credits', '/nowhere']) {
   test(`accessible and fits the screen: ${path}`, async ({ page }) => {
     await seed(page, full);
     await page.goto(path);
