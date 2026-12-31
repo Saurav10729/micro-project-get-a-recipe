@@ -4,6 +4,12 @@ Tell it what's in your kitchen and it finds something to cook.
 
 **Try it:** https://get-a-recipe.pages.dev
 
+![Home page: type the ingredients you have, or pick from common ones](docs/home.jpg)
+
+| Cook with what you have | Recipe | Cook mode | Shopping list |
+|---|---|---|---|
+| <img src="docs/cook-with.jpg" width="200" alt="Recipes ranked by how many ingredients you have"> | <img src="docs/recipe.jpg" width="200" alt="Recipe page for Afghan bread with servings, time and difficulty"> | <img src="docs/cook.jpg" width="200" alt="One large cooking step with a running 20-minute timer"> | <img src="docs/list.jpg" width="200" alt="Shopping list with amounts from three recipes"> |
+
 ## What it does
 
 - **Cook with what you have.** Add ingredients and see recipes ranked by how many you already have, with the missing ones listed.
@@ -53,6 +59,12 @@ contributors and shared under [CC BY-SA 4.0](https://creativecommons.org/license
 and its versions are under the same license. The photos are from Wikimedia Commons, each with its own author and license.
 Every recipe page links to its source and names the photographer, and `/credits` lists them all. The build leaves out any
 photo that isn't public domain, CC0, CC BY or CC BY-SA.
+
+Photos in the screenshots above, cropped: [paella](https://commons.wikimedia.org/wiki/File:Paella_de_marisco_01.jpg) by Manuel Martín Vicente
+([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)), [phở](https://commons.wikimedia.org/wiki/File:Typicalbeefpho.jpg) by Dagobert29 (public domain),
+[black bean salad](https://commons.wikimedia.org/wiki/File:Warm_Black_Bean_Salad_with_Kale_and_Tomatoes.jpg) by Sharon Chen ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),
+[Afghan bread](https://commons.wikimedia.org/wiki/File:Afghan_bread.jpg) by Paulscf ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and
+[kuku sabzi](https://commons.wikimedia.org/wiki/File:Tortilla_espa%C3%B1ola_kuku_sabzi_hybrid.jpg) by Jarrod Baniqued (CC0).
 
 The font is [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License) and the pages are
 drawn with [Preact](https://preactjs.com) (MIT). Their licenses are in `public/licenses.txt`.
